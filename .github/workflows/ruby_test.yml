@@ -30,7 +30,7 @@ jobs:
     name: Ruby
     if: github.event.pull_request.draft == false
     needs: rubocop
-    uses: theforeman/actions/.github/workflows/foreman_plugin.yml@v1
+    uses: ATIX-AG/actions/.github/workflows/foreman_plugin.yml@coverage_upload
     with:
       plugin: foreman_ansible_director
       foreman_repository: "theforeman/foreman"
@@ -38,3 +38,22 @@ jobs:
       environment_variables: |
         KATELLO_SOURCE=https://github.com/Katello/katello.git
         KATELLO_REF=master
+
+  upload_coverage:
+    name: Upload coverage report
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: test_ruby
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: coverage
+          merge-multiple: true
+      - name: Upload to GitHub code coverage
+        uses: actions/upload-code-coverage@v1
+        with:
+          file: coverage/coverage.xml
+          language: Ruby
+          label: code-coverage/ruby
