@@ -40,16 +40,24 @@ const statusIcon = (status: ExecutionEnvironment['status']): ReactElement => {
   }
 };
 
-const statusMessage = (status: ExecutionEnvironment['status']): string => {
+const statusMessage = (status: ExecutionEnvironment['status'], imageType: ExecutionEnvironment['source']): string => {
   switch (status) {
     case 'success':
-      return _('Foreman successfully built this Execution Environment.');
+      return imageType === 'image_build'
+        ? _('Foreman successfully built this Execution Environment.')
+        : _('Foreman successfully imported this Execution Environment.');
     case 'failed':
-      return _(
-        'Foreman encountered an error while building this Execution Environment. Check the logs in the corresponding task.'
-      );
+      return imageType === 'image_build'
+        ? _(
+          'Foreman encountered an error while building this Execution Environment. Check the logs in the corresponding task.'
+        )
+        : _(
+          'Foreman encountered an error while importing this Execution Environment. Check the logs in the corresponding task.'
+        );
     case 'running':
-      return _('Foreman is building this Execution Environment.');
+      return imageType === 'image_build'
+        ? _('Foreman is building this Execution Environment.')
+        : _('Foreman is importing this Execution Environment.');
   }
 };
 
@@ -68,11 +76,17 @@ export const ExecutionEnvStatusButton = ({
       triggerAction: 'hover',
       'aria-label': _('build status popover'),
       headerComponent: 'h1',
-      headerContent: __(_('Build %(status)s'), { status: executionEnv.status }),
-      bodyContent: <div>{statusMessage(executionEnv.status)}</div>,
+      headerContent: __(
+        _('%(jobType)s %(status)s'),
+        { jobType: executionEnv.source === 'image_build'
+          ? _('Build')
+          : _('Import'),
+        status: executionEnv.status }
+      ),
+      bodyContent: <div>{statusMessage(executionEnv.status, executionEnv.source)}</div>,
     }}
     variant="plain"
-    aria-label="Action"
+    aria-label={_('execution environment build status button')}
     onClick={() => {
       const baseUrl = window.location.origin;
       window.open(
