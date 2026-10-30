@@ -1,5 +1,8 @@
 import React, { ReactElement } from 'react';
-
+import { translate as _ } from 'foremanReact/common/I18n';
+import { Button, Icon, Popover, TextContent, Text, TextVariants } from '@patternfly/react-core';
+import HammerIcon from '@patternfly/react-icons/dist/esm/icons/hammer-icon';
+import ImportIcon from '@patternfly/react-icons/dist/esm/icons/import-icon';
 import {
   ExecutionEnvironment,
   ExecutionEnvironmentDraft,
@@ -38,6 +41,8 @@ export const ExecutionEnvEditableCard = ({
   const [draft, setDraft] = React.useState<ExecutionEnvironmentDraft>(
     () => toDraft(executionEnv)
   );
+
+  const popoverRef = React.useRef<HTMLButtonElement>(null);
 
   const startEdit = (): void => {
     setDraft(toDraft(executionEnv));
@@ -88,6 +93,36 @@ export const ExecutionEnvEditableCard = ({
           name={(editing ? draft : executionEnv).name}
           onChange={name => setDraft({ ...draft, name })}
         />
+      }
+      headerContent={
+        <Popover
+          triggerAction="hover"
+          aria-label={_('execution environment type popover')}
+          hasNoPadding
+          bodyContent={
+            <div style={{ padding: '1rem' }}>
+              <TextContent>
+                <Text component={TextVariants.h6}>
+                  {
+                    executionEnv.source === 'image_build'
+                      ? _('Built Execution Environment')
+                      : _('Imported Execution Environment')
+                  }
+                </Text>
+              </TextContent>
+            </div>
+          }
+        >
+          <Button
+            disabled
+            variant={'plain'}
+            style={{ marginLeft: '-1rem' }}
+          >
+            <Icon size="lg">
+              {executionEnv.source === 'image_build' ? <HammerIcon /> : <ImportIcon />}
+            </Icon>
+          </Button>
+        </Popover>
       }
     >
       <ExecutionEnvFieldsForm

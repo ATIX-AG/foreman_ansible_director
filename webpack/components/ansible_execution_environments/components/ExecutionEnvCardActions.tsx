@@ -82,7 +82,7 @@ export const ExecutionEnvCardActions = (
               bodyContent: <div>{saveHelp(props.config.rebuildsOnChange)}</div>,
             }}
             variant="plain"
-            aria-label="Action"
+            aria-label={_('execution environment edit button')}
             onClick={props.onSave}
             isDisabled={!props.inputValid}
           >
@@ -128,7 +128,7 @@ export const ExecutionEnvCardActions = (
                 ),
               }}
               variant="plain"
-              aria-label="Action"
+              aria-label={_('execution environment delete button')}
               onClick={props.onEdit}
             >
               <Icon size="lg">
