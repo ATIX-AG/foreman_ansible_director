@@ -80,8 +80,16 @@ module ForemanAnsibleDirectorTests
 
         describe '#edit_environment' do
           setup do
-            @environment = FactoryBot.create(:lifecycle_environment, organization: @organization, lifecycle_environment_path: @path)
-            @execution_environment = FactoryBot.create(:execution_environment, organization: @organization)
+            as_admin do
+              @path = FactoryBot.create(:lifecycle_environment_path, organization: @organization)
+              @environment = FactoryBot.create(:lifecycle_environment, organization: @organization, lifecycle_environment_path: @path)
+              @other_org = FactoryBot.create(:organization)
+              @collection_same_org = FactoryBot.create(:ansible_collection, organization: @organization)
+              @collection_other_org = FactoryBot.create(:ansible_collection, organization: @other_org)
+              @cuv_same_org = FactoryBot.create(:content_unit_version, :for_collection, versionable: @collection_same_org)
+              @cuv_other_org = FactoryBot.create(:content_unit_version, :for_collection, versionable: @collection_other_org)
+              @execution_environment = FactoryBot.create(:execution_environment, organization: @organization)
+            end
           end
 
           test 'updates lifecycle environment with valid params' do
@@ -113,6 +121,100 @@ module ForemanAnsibleDirectorTests
 
             @environment.reload
             assert_equal original_name, @environment.name
+          end
+
+          test 'assigns content units via content_unit_version_ids' do
+            ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+              environment: @environment,
+              content_unit_version_ids: [@cuv_same_org.id]
+            )
+            @environment.reload
+
+            assert_equal 1, @environment.direct_content_unit_versions.count
+            assert_equal @cuv_same_org.id, @environment.direct_content_unit_versions.first.id
+          end
+
+          test 'assigns multiple content units at once' do
+            second_cuv = FactoryBot.create(:content_unit_version, :for_collection, versionable: @collection_same_org)
+
+            ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+              environment: @environment,
+              content_unit_version_ids: [@cuv_same_org.id, second_cuv.id]
+            )
+            @environment.reload
+
+            assert_equal 2, @environment.direct_content_unit_versions.count
+          end
+
+          test 'clears existing content when assigning new content' do
+            existing_cuv = FactoryBot.create(:content_unit_version, :for_collection, versionable: @collection_same_org)
+            @environment.lifecycle_environment_content_unit_versions.create!(content_unit_version: existing_cuv)
+            @environment.reload
+
+            assert_equal 1, @environment.direct_content_unit_versions.count
+
+            ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+              environment: @environment,
+              content_unit_version_ids: [@cuv_same_org.id]
+            )
+            @environment.reload
+
+            assert_equal 1, @environment.direct_content_unit_versions.count
+            assert_equal @cuv_same_org.id, @environment.direct_content_unit_versions.first.id
+          end
+
+          test 'clears existing content when content_unit_version_ids is empty array' do
+            existing_cuv = FactoryBot.create(:content_unit_version, :for_collection, versionable: @collection_same_org)
+            @environment.lifecycle_environment_content_unit_versions.create!(content_unit_version: existing_cuv)
+            @environment.reload
+
+            assert_equal 1, @environment.direct_content_unit_versions.count
+
+            ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+              environment: @environment,
+              content_unit_version_ids: []
+            )
+            @environment.reload
+
+            assert_equal 0, @environment.direct_content_unit_versions.count
+          end
+
+          test 'rejects content unit version from different organization' do
+            assert_raises(ActiveRecord::RecordNotFound) do
+              ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+                environment: @environment,
+                content_unit_version_ids: [@cuv_other_org.id]
+              )
+            end
+
+            @environment.reload
+            assert_equal 0, @environment.direct_content_unit_versions.count
+          end
+
+          test 'silently skips duplicate content unit version' do
+            ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+              environment: @environment,
+              content_unit_version_ids: [@cuv_same_org.id]
+            )
+            @environment.reload
+            count_first = @environment.direct_content_unit_versions.count
+
+            ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+              environment: @environment,
+              content_unit_version_ids: [@cuv_same_org.id]
+            )
+            @environment.reload
+
+            assert_equal count_first, @environment.direct_content_unit_versions.count
+          end
+
+          test 'rejects assignment of nonexistent execution environment' do
+            assert_raises(ActiveRecord::RecordNotFound) do
+              ::ForemanAnsibleDirector::LifecycleEnvironmentService.edit_environment(
+                environment: @environment,
+                execution_environment_id: 999999
+              )
+            end
           end
         end
 
