@@ -18,18 +18,14 @@ module ForemanAnsibleDirector
           return
         end
 
-        execution_environment = content_source.cs_execution_environment
-
-        execution_environment ||= ::ForemanAnsibleDirector::ExecutionEnvironment.find_by(
-          id: Setting[:ansible_director_default_ee_internal]
-        )
+        execution_environment = content_source.cs_execution_environment || default_execution_environment
 
         unless execution_environment
           logger.warn(
             <<~MSG
               ANSIBLE: Configuration job NOT planned! No Execution Environment is associated with host #{name}.
               Assign an Execution Environment to #{content_source.cs_name} or set the
-              "ansible_director_default_ee_internal" setting.
+              "ansible_director_default_ee_name" parameter.
             MSG
           )
           return
@@ -50,6 +46,17 @@ module ForemanAnsibleDirector
             ANSIBLE: An error occurred trying to plan the configuration job for host #{name}!
             Message: #{e.message}
           MSG
+        )
+      end
+
+      private
+
+      def default_execution_environment
+        default_ee_name = host_param('ansible_director_default_ee_name')
+        return nil unless default_ee_name
+        ::ForemanAnsibleDirector::ExecutionEnvironment.find_by(
+          name: default_ee_name,
+          organization_id: self[:organization_id]
         )
       end
     end
