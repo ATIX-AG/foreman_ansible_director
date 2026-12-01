@@ -193,6 +193,7 @@ export const AnsibleLceComponent: React.FC<AnsibleLceComponentProps> = ({
         <TextInput
           style={{
             fontSize: 'var(--pf-v5-global--FontSize--md)',
+            // @ts-ignore TS2322 TODO: React 18
             fontWeight: 'var(--pf-v5-global--FontWeight--medium)',
             fontFamily: 'var(--pf-v5-global--FontFamily--heading)',
             lineHeight: 'var(--pf-v5-global--LineHeight--medium)',
