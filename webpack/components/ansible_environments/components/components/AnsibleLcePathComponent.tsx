@@ -393,6 +393,7 @@ export const AnsibleLcePathComponent = ({
         <TextInput
           style={{
             fontSize: 'var(--pf-v5-global--FontSize--xl)',
+            // @ts-ignore TS2322 TODO: React 18
             fontWeight: 'var(--pf-v5-global--FontWeight--xlarge)',
             fontFamily: 'var(--pf-v5-global--FontFamily--heading)',
             lineHeight: 'var(--pf-v5-global--LineHeight--xl)',
