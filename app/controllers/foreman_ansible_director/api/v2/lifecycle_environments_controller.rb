@@ -184,10 +184,13 @@ module ForemanAnsibleDirector
           root_node = base_params
 
           if mutable
+            content = root_node[:content_unit_version_ids]
+            # .required uses .present? to test, which returns false for an empty array
+            raise ActionController::ParameterMissing.new(:content_unit_version_ids, []) if content.nil?
             {
               name: root_node.require(:name),
               execution_environment_id: root_node.require(:execution_environment_id),
-              content_unit_version_ids: root_node.require(:content_unit_version_ids),
+              content_unit_version_ids: content,
               description: root_node.require(:description),
             }
           else
