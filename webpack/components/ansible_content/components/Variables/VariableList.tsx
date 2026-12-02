@@ -70,7 +70,7 @@ export const VariableList = ({
                           <Th modifier={'nowrap'}>{_('Value')}</Th>
                           <Th modifier="nowrap">{_('Data type')}</Th>
                           <Th modifier="nowrap">{_('Bound by')}</Th>
-                          <Th modifier="nowrap" />
+                          <Th modifier="nowrap" screenReaderText={_('Actions column')} />
                         </Tr>
                       </Thead>
                       <Tbody>

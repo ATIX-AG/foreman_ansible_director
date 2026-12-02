@@ -67,7 +67,7 @@ export const BindingIndexContent = ({
                       <Th modifier="nowrap">{_('Bound to')}</Th>
                       <Th modifier="nowrap">{_('Binding value')}</Th>
                       <Th modifier="nowrap">{_('Data type')}</Th>
-                      <Th modifier="nowrap" />
+                      <Th modifier="nowrap" screenReaderText={_('Actions column')} />
                     </Tr>
                   </Thead>
                   <Tbody>

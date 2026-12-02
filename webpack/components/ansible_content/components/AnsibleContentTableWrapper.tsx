@@ -101,7 +101,9 @@ const AnsibleContentTableWrapper = ({
       <Page
         header={_('Ansible content')}
         customToolbarItems={[
-          <ToolbarItem>
+          <ToolbarItem
+            key={'consistency_check_btn'}
+          >
             <PermittedButton
               variant="secondary"
               onClick={() => setIsConsistencyCheckModalOpen(true)}
@@ -112,7 +114,9 @@ const AnsibleContentTableWrapper = ({
           </ToolbarItem>,
           hasResults
             ? (
-              <ToolbarItem>
+              <ToolbarItem
+                key={'import_btn'}
+              >
                 <PermittedButton
                   onClick={() => setIsContentWizardOpen(true)}
                   requiredPermissions={[AdPermissions.ansibleContent.create]}

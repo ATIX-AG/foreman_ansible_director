@@ -82,6 +82,7 @@ export const AnsibleLcePathIndex: React.FC<AnsibleLcePathIndexProps> = ({
         <Divider component="div" style={{ padding: '10px 20px 10px 20px' }} />
         {lcePaths.map(lcePath => (
           <StackItem
+            key={lcePath.id}
             style={{
               padding: '10px 20px 10px 20px',
             }}

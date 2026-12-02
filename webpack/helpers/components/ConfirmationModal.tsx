@@ -35,7 +35,7 @@ export const ConfirmationModal = ({
 
   return (
     <Modal
-      aria-label={title}
+      aria-label={'confirmation modal'}
       variant={ModalVariant.small}
       onClose={onAbort}
       title={title}

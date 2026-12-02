@@ -378,6 +378,7 @@ export const BindingDetailModal = ({
     return (
       <Tab
         eventKey={eventKey}
+        key={tabKey}
         title={
           <>
             <LabelGroup>
