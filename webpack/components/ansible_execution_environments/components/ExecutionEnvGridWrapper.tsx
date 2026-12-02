@@ -91,6 +91,7 @@ const ExecutionEnvGridWrapper = ({
           header={_('Ansible Execution Environments')}
           customToolbarItems={executionEnvResponse.response.results.length > 0 ? [
             <PermittedButton
+              key={'import_ee_btn'}
               onClick={() => setIsImportModalOpen(true)}
               requiredPermissions={[AdPermissions.executionEnvironments.create]}
               variant={'secondary'}

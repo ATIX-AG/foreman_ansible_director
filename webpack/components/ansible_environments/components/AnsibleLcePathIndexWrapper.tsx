@@ -88,6 +88,7 @@ const AnsibleContentTableWrapper = ({
 
   const toolbarItems = (): ReactElement[] => [
     <PermittedButton
+      key={'create_lce_path_btn'}
       onClick={() => createLcePath()}
       requiredPermissions={[AdPermissions.ansibleLcePaths.create]}
       isLoading={isCreateButtonLoading}

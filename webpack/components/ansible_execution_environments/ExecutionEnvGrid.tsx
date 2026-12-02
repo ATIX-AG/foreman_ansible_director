@@ -84,6 +84,7 @@ export const ExecutionEnvGrid: React.FC<ExecutionEnvGridProps> = ({
 
   const createCard = (createModeOverride: boolean = false): ReactElement => (
     <ExecutionEnvCreateCard
+      key={'ee_create_card'}
       createEnvAction={createEnvAction}
       createModeOverride={createModeOverride}
     />

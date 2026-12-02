@@ -57,16 +57,19 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
     contentUnits.map((unit, index) => {
       if (isAnsibleGalaxyContentUnitCreate(unit)) {
         return (
-          <DataListItem aria-labelledby="single-action-item1">
+          <DataListItem
+            aria-labelledby="single-action-item1"
+            key={index}
+          >
             <DataListItemRow>
               <DataListItemCells
                 dataListCells={[
-                  <DataListCell key="primary content">
+                  <DataListCell key={`${unit.identifier}_icon`}>
                     <Icon size="md">
                       <TopologyIcon />
                     </Icon>
                   </DataListCell>,
-                  <DataListCell key="primary content">
+                  <DataListCell key={`${unit.identifier}_identifier`}>
                     <span id="single-action-item1">
                       <TextContent>
                         <Text component={TextVariants.h3}>
@@ -75,7 +78,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
                       </TextContent>
                     </span>
                   </DataListCell>,
-                  <DataListCell key="secondary content">
+                  <DataListCell key={`${unit.identifier}_version_list`}>
                     <ChipGroup>
                       {unit.versions.length > 0 ? (
                         unit.versions.map(version => (
@@ -111,7 +114,6 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
                     deleteUnit(index);
                   }}
                   variant="danger"
-                  key="delete-action"
                 >
                   Delete
                 </Button>
@@ -121,16 +123,16 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
         );
       } else if (isAnsibleGitContentUnitCreate(unit)) {
         return (
-          <DataListItem aria-labelledby="single-action-item1">
+          <DataListItem aria-labelledby="single-action-item1" key={index}>
             <DataListItemRow>
               <DataListItemCells
                 dataListCells={[
-                  <DataListCell key="primary content">
+                  <DataListCell key={`${unit.identifier}_git_icon`}>
                     <Icon size="md">
                       <CodeBranchIcon />
                     </Icon>
                   </DataListCell>,
-                  <DataListCell key="primary content">
+                  <DataListCell key={`${unit.identifier}_git_identifier`}>
                     <span id="single-action-item1">
                       <TextContent>
                         <Text component={TextVariants.h3}>
@@ -139,7 +141,7 @@ export const ReviewStep: React.FC<ReviewStepProps> = ({
                       </TextContent>
                     </span>
                   </DataListCell>,
-                  <DataListCell key="secondary content">
+                  <DataListCell key={`${unit.identifier}_git_version_list`}>
                     <ChipGroup>
                       {unit.gitRefs.length > 0 ? (
                         unit.gitRefs.map(ref => (

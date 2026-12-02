@@ -27,6 +27,7 @@ export const ContentUnitVersionPicker = ({
           <PanelMainBody>
             <List isPlain isBordered>
               {availableContentUnits.map(cu => (<ContentUnitRow
+                key={cu.id}
                 contentUnit={cu}
                 selectedContent={selectedContent}
                 onVersionSelect={onVersionSelect}

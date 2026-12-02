@@ -150,6 +150,7 @@ export const AnsibleLceComponent: React.FC<AnsibleLceComponentProps> = ({
             fontFamily: 'var(--pf-v5-global--FontFamily--heading)',
             lineHeight: 'var(--pf-v5-global--LineHeight--medium)',
           }}
+          aria-label={_('LCE name')}
           className="pf-v5-c-card__title-text"
           value={lifecycleEnvironment.name}
           onChange={(_event, value: string) => {

@@ -368,6 +368,7 @@ export const AnsibleLcePathComponent = ({
             fontFamily: 'var(--pf-v5-global--FontFamily--heading)',
             lineHeight: 'var(--pf-v5-global--LineHeight--xl)',
           }}
+          aria-label={_('LCE path name')}
           className="pf-v5-c-card__title-text"
           value={lifecycleEnvironmentPath.name}
           onChange={(_event, value: string) => {

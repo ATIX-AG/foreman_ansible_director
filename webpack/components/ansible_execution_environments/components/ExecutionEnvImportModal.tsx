@@ -115,6 +115,7 @@ export const ExecutionEnvImportModal = ({
       <Form isHorizontal>
         <FormGroup label={_('Name')} isRequired>
           <TextInput
+            aria-label={_('Execution Environment name field')}
             validated={executionEnvNameValidation}
             value={executionEnvName}
             onChange={(_event, value) => {
@@ -150,6 +151,7 @@ export const ExecutionEnvImportModal = ({
           isRequired
         >
           <TextInput
+            aria-label={_('Container image URL field')}
             validated={pullUrlValidation}
             value={pullUrl}
             onChange={(_event, value) => {

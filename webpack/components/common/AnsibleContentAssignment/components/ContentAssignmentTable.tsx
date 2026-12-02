@@ -214,7 +214,7 @@ export const ContentAssignmentTable = ({
                   {columnNames.assigned_to}
                 </Th>
                 <Th>{columnNames.resolved}</Th>
-                <Th />
+                <Th screenReaderText={_('Action column')} />
               </Tr>
             </Thead>
             <Tbody>
