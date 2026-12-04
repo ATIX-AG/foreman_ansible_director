@@ -18,6 +18,8 @@ module ForemanAnsibleDirector
     EE_STAGING_PRODUCT_NAME = 'internal_ad_execution_environment'
     EE_IMAGE_BASENAME = 'ad_execution_environment'
 
+    EE_SSH_KEY_MOUNT_BASEPATH = '/runner/.ssh'
+
     ANSIBLE_VERSIONS = %w[
       v10.0.0
       v10.0.1

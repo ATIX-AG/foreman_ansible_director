@@ -32,6 +32,8 @@ module ForemanAnsibleDirectorTests
           ansible_ssh_private_key_file: {
             director_param: 'ansible_director_ansible_ssh_private_key_file',
             rex_param: 'ansible_ssh_private_key_file',
+            # The ssh key is transformed by the generator. For the test, use the raw value from "options"
+            return_key: :options,
           }
         }.freeze
 
@@ -41,20 +43,22 @@ module ForemanAnsibleDirectorTests
               host = FactoryBot.create(:host, organization: @organization, name: HOST_FQDN)
               FactoryBot.create(:host_parameter, host: host, name: keys[:director_param], value: 'director_value')
 
-              inventory_hash, _ = ForemanAnsibleDirector::Generators::InventoryGenerator
+              inventory_hash, options = ForemanAnsibleDirector::Generators::InventoryGenerator
                          .send(:ansible_options, host, nil)
 
-              assert_equal 'director_value', inventory_hash[option_name]
+              target = keys[:return_key] ? options : inventory_hash
+              assert_equal 'director_value', target[option_name]
             end
 
             test_as_admin "#{option_name} uses REX param when ansible_director_#{option_name} not set" do
               host = FactoryBot.create(:host, organization: @organization, name: HOST_FQDN)
               FactoryBot.create(:host_parameter, host: host, name: keys[:rex_param], value: 'rex_value')
 
-              inventory_hash, _ = ForemanAnsibleDirector::Generators::InventoryGenerator
+              inventory_hash, options = ForemanAnsibleDirector::Generators::InventoryGenerator
                          .send(:ansible_options, host, nil)
 
-              assert_equal 'rex_value', inventory_hash[option_name]
+              target = keys[:return_key] ? options : inventory_hash
+              assert_equal 'rex_value', target[option_name]
             end
 
             test_as_admin "#{option_name}: ansible_director_#{option_name} overrides REX" do
@@ -62,10 +66,11 @@ module ForemanAnsibleDirectorTests
               FactoryBot.create(:host_parameter, host: host, name: keys[:director_param], value: 'director_value')
               FactoryBot.create(:host_parameter, host: host, name: keys[:rex_param], value: 'rex_value')
 
-              inventory_hash, _ = ForemanAnsibleDirector::Generators::InventoryGenerator
+              inventory_hash, options = ForemanAnsibleDirector::Generators::InventoryGenerator
                          .send(:ansible_options, host, nil)
 
-              assert_equal 'director_value', inventory_hash[option_name]
+              target = keys[:return_key] ? options : inventory_hash
+              assert_equal 'director_value', target[option_name]
             end
           end
         end
@@ -183,6 +188,16 @@ module ForemanAnsibleDirectorTests
 
             assert options.key?(:ansible_ssh_private_key_file)
             assert_equal 'SSH_KEY', options[:ansible_ssh_private_key_file]
+          end
+
+          test_as_admin 'transforms ansible_ssh_private_key_file in inventory to container mount path' do
+            FactoryBot.create(:host_parameter, host: @host, name: 'ansible_ssh_private_key_file', value: '/root/.ssh/mykey')
+
+            inventory_hash, options = ForemanAnsibleDirector::Generators::InventoryGenerator
+                                      .send(:ansible_options, @host, nil)
+
+            assert_equal '/root/.ssh/mykey', options[:ansible_ssh_private_key_file]
+            assert_equal '/runner/.ssh/mykey', inventory_hash[:ansible_ssh_private_key_file]
           end
 
           test_as_admin 'returns empty hash by default' do
