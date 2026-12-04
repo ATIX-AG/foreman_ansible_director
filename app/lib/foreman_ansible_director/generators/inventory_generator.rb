@@ -70,7 +70,10 @@ module ForemanAnsibleDirector
           end
 
           if (ssh_key_eff_value = merged[:ansible_ssh_private_key_file])
-            merged[:ansible_ssh_private_key_file] = ssh_key_eff_value
+            # The inventory must contain the path of the key inside the container image. The user given path is used
+            # as the source of the mount. Ansible needs the target.
+            merged[:ansible_ssh_private_key_file] =
+              "#{::ForemanAnsibleDirector::Constants::EE_SSH_KEY_MOUNT_BASEPATH}/#{File.basename(ssh_key_eff_value)}"
             options[:ansible_ssh_private_key_file] = ssh_key_eff_value
           end
 
