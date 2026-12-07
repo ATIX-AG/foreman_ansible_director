@@ -16,7 +16,10 @@ module ForemanAnsibleDirector
           organization: @organization
         ).exists?
 
-        product = ::Katello::Product.new(name: ::ForemanAnsibleDirector::Constants::EE_STAGING_PRODUCT_NAME)
+        product = ::Katello::Product.new(
+          name: ::ForemanAnsibleDirector::Constants::EE_STAGING_PRODUCT_NAME,
+          description: 'Internal product for Ansible Director to store and distribute Ansible Execution Environments.'
+        )
         ::ForemanTasks.sync_task(::Actions::Katello::Product::Create, product, @organization)
       end
     end
