@@ -22,7 +22,10 @@ namespace :foreman_ansible_director do
         end
 
         puts "Creating staging product for organization '#{organization.name}'."
-        product = ::Katello::Product.new(name: ::ForemanAnsibleDirector::Constants::EE_STAGING_PRODUCT_NAME)
+        product = ::Katello::Product.new(
+          name: ::ForemanAnsibleDirector::Constants::EE_STAGING_PRODUCT_NAME,
+          description: 'Internal product for Ansible Director to store and distribute Ansible Execution Environments.'
+        )
         begin
           ::ForemanTasks.sync_task(::Actions::Katello::Product::Create, product, organization)
         rescue StandardError => e
