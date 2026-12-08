@@ -25,6 +25,8 @@ import {
 } from '../../../../types/AnsibleContentAssignmentTypes';
 
 import { assignmentFqrn, crColorHierarchy, crnTypeUiString } from '../helpers';
+import { PermittedButton } from '../../PermittedButton';
+import { AdPermissions } from '../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface ContentAssignmentTableProps {
   crnType: ContentResolutionNodeType;
@@ -257,7 +259,8 @@ export const ContentAssignmentTable = ({
                   </Td>
                   <Td isActionCell>
                     <Popover bodyContent={_('Unassign')} triggerAction="hover">
-                      <Button
+                      <PermittedButton
+                        requiredPermissions={[AdPermissions.assignments.destroy]}
                         variant="plain"
                         aria-label="Action"
                         isDisabled={
@@ -271,7 +274,7 @@ export const ContentAssignmentTable = ({
                         <Icon size="md">
                           <TrashIcon />
                         </Icon>
-                      </Button>
+                      </PermittedButton>
                     </Popover>
                   </Td>
                 </Tr>

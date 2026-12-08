@@ -18,6 +18,9 @@ import { BindingIndexContent } from './components/BindingIndexContent';
 import { BindingCreateContent } from './components/BindingCreateContent';
 import { BindingDetailsContent } from './components/BindingDetailsContent';
 import { CollectionRoleAssignable } from '../../../../../types/DynamicAssignmentTypes';
+import { PermittedButton } from '../../../../common/PermittedButton';
+import { AdPermissions } from '../../../../../constants/foremanAnsibleDirectorPermissions';
+import { Permitted } from '../../../../common/Permitted';
 
 interface DrawerBindingContentProps {
   drawerRef: MutableRefObject<HTMLElement | undefined>;
@@ -67,12 +70,13 @@ export const DrawerBindingContent = ({
               {breadCrumbs()}
             </FlexItem>
             <FlexItem align={{ default: 'alignRight' }}>
-              <Button
+              <PermittedButton
+                requiredPermissions={[AdPermissions.ansibleVariableBindings.create]}
                 variant={'primary'}
                 onClick={
                   () => setNavigationState({ state: 'bindingCreate', binding: null })
                 }
-              >{_('Create binding')}</Button>
+              >{_('Create binding')}</PermittedButton>
             </FlexItem>
           </Flex>
         </StackItem>
@@ -124,13 +128,18 @@ export const DrawerBindingContent = ({
             </FlexItem>
           </Flex>
         </StackItem>
-        <BindingCreateContent
-          assignable={assignable}
-          allBindings={bindings}
-          variable={variable}
-          onSuccess={onSuccess}
-          onAbort={() => setNavigationState({ state: 'bindingIndex', binding: null })}
-        />
+        <Permitted
+          requiredPermissions={['view_hosts', 'view_hostgroups']}
+          conjunction={'or'}
+        >
+          <BindingCreateContent
+            assignable={assignable}
+            allBindings={bindings}
+            variable={variable}
+            onSuccess={onSuccess}
+            onAbort={() => setNavigationState({ state: 'bindingIndex', binding: null })}
+          />
+        </Permitted>
       </>
     );
   };

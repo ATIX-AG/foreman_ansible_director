@@ -41,7 +41,7 @@ module ForemanAnsibleDirector
         query: self[:query],
         transformer: self[:transformer],
         parsed_value: value,
-        bindings_count: bound_by.count,
+        bindings_count: User.current.can?(:view_ansible_director_variable_bindings) ? bound_by.count : 0,
       }
     end
   end

@@ -8,6 +8,7 @@ import {
   Tile,
 } from '@patternfly/react-core';
 import { translate as _ } from 'foremanReact/common/I18n';
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import { TargetNodeSelector } from '../../../AnsibleVariablesOverview/VariableManagementModal/TargetNodeSelector';
 import { ContentResolutionNodeType } from '../../../../../../types/AnsibleContentAssignmentTypes';
 import { hierarchyIconMap } from '../../../../../common/AnsibleContentAssignment/AnsibleContentAssignment';
@@ -45,7 +46,13 @@ export const BindingCreateContent = ({
   onAbort,
 }: BindingCreateContentProps): ReactElement => {
 
-  const [targetNodeType, setTargetNodeType] = React.useState<ContentResolutionNodeType>('Host');
+  const userCanViewHosts = usePermissions(['view_hosts']);
+  const userCanViewHostgroups = usePermissions(['view_hostgroups']);
+
+  // Component only renders when at least one permission is granted
+  const [targetNodeType, setTargetNodeType] = React.useState<ContentResolutionNodeType>(
+    userCanViewHosts ? 'Host' : 'Hostgroup'
+  );
   const [targetNode, setTargetNode] = React.useState<
     { id: number; name: string; type: 'host' | 'hostgroup' } | null
   >(null);
@@ -74,6 +81,8 @@ export const BindingCreateContent = ({
                 {
                   contentResolutionNodeTypeIdentifiers.map(crnType => (
                     <Tile
+                      // Let's not overcomplicate this for the time being
+                      isDisabled={!(crnType === 'Host' ? userCanViewHosts : userCanViewHostgroups)}
                       title={crnTypeUiStringTitle[crnType]}
                       icon={hierarchyIconMap[crnType]}
                       isSelected={targetNodeType === crnType}
