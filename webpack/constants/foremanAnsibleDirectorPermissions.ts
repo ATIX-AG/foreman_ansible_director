@@ -8,11 +8,11 @@ export const AdPermissions = {
     view: 'view_ansible_director_variables',
     edit: 'edit_ansible_director_variables',
   },
-  ansibleVariableOverrides: {
-    view: 'view_ansible_director_variable_overrides',
-    create: 'create_ansible_director_variable_overrides',
-    edit: 'edit_ansible_director_variable_overrides',
-    destroy: 'destroy_ansible_director_variable_overrides',
+  ansibleVariableBindings: {
+    view: 'view_ansible_director_variable_bindings',
+    create: 'create_ansible_director_variable_bindings',
+    edit: 'edit_ansible_director_variable_bindings',
+    destroy: 'destroy_ansible_director_variable_bindings',
   },
   ansibleLce: {
     view: 'view_ansible_lifecycle_environments',

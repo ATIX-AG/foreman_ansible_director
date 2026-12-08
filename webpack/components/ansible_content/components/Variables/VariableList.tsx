@@ -20,6 +20,7 @@ import { translate as _, sprintf as __ } from 'foremanReact/common/I18n';
 import ResourcesEmptyIcon from '@patternfly/react-icons/dist/esm/icons/resources-empty-icon';
 import EditIcon from '@patternfly/react-icons/dist/esm/icons/edit-icon';
 import { ProjectDiagramIcon } from '@patternfly/react-icons';
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import { AdPermissions } from '../../../../constants/foremanAnsibleDirectorPermissions';
 import { AnsibleVariable } from '../../../../types/AnsibleVariableTypes';
 import { Permitted } from '../../../common/Permitted';
@@ -27,6 +28,7 @@ import { dataTypeDisplayNameMap } from '../../../common/AnsibleContentAssignment
 import {
   InlineValueRenderer,
 } from '../../../common/AnsibleContentAssignment/components/Variables/components/InlineValueRenderer';
+import { PermittedButton } from '../../../common/PermittedButton';
 
 interface VariableListProps {
   variables: AnsibleVariable[];
@@ -41,6 +43,8 @@ export const VariableList = ({
 }: VariableListProps): ReactElement => {
 
   const [variableFilter, setVariableFilter] = React.useState<string>('');
+
+  const userCanViewBindings = usePermissions([AdPermissions.ansibleVariableBindings.view]);
 
   return (
     <>
@@ -100,9 +104,9 @@ export const VariableList = ({
                               </Td>
                               <Td dataLabel={_('Bound by')}>
                                 <Label color="blue" isCompact>
-                                  {__(_(`${variable.bindings_count} %(plural)s`), {
+                                  {userCanViewBindings ? __(_(`${variable.bindings_count} %(plural)s`), {
                                     plural: variable.bindings_count === 1 ? 'binding' : 'bindings',
-                                  })}
+                                  }) : _('Unknown number of bindings')}
                                 </Label>
                               </Td>
                               <Td isActionCell>
@@ -111,7 +115,8 @@ export const VariableList = ({
                                     <OverflowMenuGroup groupType="button">
                                       <OverflowMenuItem>
                                         <Popover bodyContent={_('Manage variable')} triggerAction="hover">
-                                          <Button
+                                          <PermittedButton
+                                            requiredPermissions={[AdPermissions.ansibleVariables.edit]}
                                             variant="plain"
                                             aria-label={_('Manage variable')}
                                             icon={<EditIcon />}
@@ -123,7 +128,8 @@ export const VariableList = ({
                                       </OverflowMenuItem>
                                       <OverflowMenuItem>
                                         <Popover bodyContent={_('Manage bindings')} triggerAction="hover">
-                                          <Button
+                                          <PermittedButton
+                                            requiredPermissions={[AdPermissions.ansibleVariableBindings.view]}
                                             variant="plain"
                                             aria-label={_('Manage bindings')}
                                             icon={<ProjectDiagramIcon />}

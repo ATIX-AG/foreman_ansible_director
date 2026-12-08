@@ -25,6 +25,8 @@ import {
 } from '../../../../../common/AnsibleContentAssignment/components/Variables/components/InlineValueRenderer';
 import { crnTypeUiString } from '../../../../../common/AnsibleContentAssignment/helpers';
 import { dataTypeDisplayNameMap } from '../../../../../common/AnsibleContentAssignment/components/Variables/utils';
+import { PermittedButton } from '../../../../../common/PermittedButton';
+import { AdPermissions } from '../../../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface BindingIndexContentProps {
   variable: AnsibleVariable;
@@ -103,7 +105,8 @@ export const BindingIndexContent = ({
                                 <OverflowMenuGroup groupType="button">
                                   <OverflowMenuItem>
                                     <Popover bodyContent={_('Edit binding')} triggerAction="hover">
-                                      <Button
+                                      <PermittedButton
+                                        requiredPermissions={[AdPermissions.ansibleVariableBindings.edit]}
                                         variant="plain"
                                         icon={<EditIcon />}
                                         aria-label={_('Manage')}
@@ -115,7 +118,8 @@ export const BindingIndexContent = ({
                                   </OverflowMenuItem>
                                   <OverflowMenuItem>
                                     <Popover bodyContent={_('Delete binding')} triggerAction="hover">
-                                      <Button
+                                      <PermittedButton
+                                        requiredPermissions={[AdPermissions.ansibleVariableBindings.destroy]}
                                         variant="plain"
                                         aria-label={_('Delete binding')}
                                         icon={<TrashIcon />}

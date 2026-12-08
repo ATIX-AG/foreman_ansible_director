@@ -71,6 +71,7 @@ const AnsibleContentTablePrimaryRow: React.FC<AnsibleContentTablePrimaryRowProps
 
   const destroyAction = (): IAction => ({
     title: _('Delete'),
+    isDisabled: !userCanDestroyContent,
     onClick: () => {
       setIsConfirmationModalOpen(true);
       setConfirmationModalTitle(__(_('Delete %(id)s?'), { id: identifier }));
@@ -94,10 +95,6 @@ const AnsibleContentTablePrimaryRow: React.FC<AnsibleContentTablePrimaryRowProps
     },
   });
 
-  const rowActions: IAction[] = [
-    ...(userCanDestroyContent ? [destroyAction()] : []),
-  ];
-
   return (
     <Tr>
       <Td dataLabel="Identifier" treeRow={treeRow}>
@@ -107,7 +104,7 @@ const AnsibleContentTablePrimaryRow: React.FC<AnsibleContentTablePrimaryRowProps
       <Td dataLabel="Namespace">{node.namespace}</Td>
       <Td dataLabel="Name">{node.name}</Td>
       <Td isActionCell>
-        <ActionsColumn items={rowActions} />
+        <ActionsColumn items={[destroyAction()]} />
       </Td>
     </Tr>
   );

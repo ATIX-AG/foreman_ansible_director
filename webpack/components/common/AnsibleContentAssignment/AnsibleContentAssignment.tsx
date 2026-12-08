@@ -49,6 +49,7 @@ import { AssignmentContext } from './AssignmentContext';
 import { VariableTableWrapper } from './components/Variables/VariableTableWrapper';
 import { VariableContextWrapper } from './components/Variables/VariableContext';
 import { ConfirmationModal } from '../../../helpers/components/ConfirmationModal';
+import { PermittedButton } from '../PermittedButton';
 
 interface AnsibleContentAssignmentCompProps {
   crnId: number;
@@ -220,8 +221,6 @@ export const AnsibleContentAssignmentComp = ({
           <Permitted
             requiredPermissions={[
               AdPermissions.assignments.view,
-              AdPermissions.assignments.create,
-              AdPermissions.assignments.destroy,
             ]}
           >
             <div style={{ padding: '16px' }}>
@@ -284,12 +283,16 @@ export const AnsibleContentAssignmentComp = ({
                           </ToolbarItem>
                           <ToolbarItem variant="separator" />
                           <ToolbarItem>
-                            <Button
+                            <PermittedButton
+                              requiredPermissions={[
+                                AdPermissions.ansibleContent.view,
+                                AdPermissions.assignments.create,
+                              ]}
                               variant="primary"
                               onClick={() => setIsAssignmentModalOpen(true)}
                             >
                               {_('Assign content')}
-                            </Button>
+                            </PermittedButton>
                           </ToolbarItem>
                         </ToolbarContent>
                       </Toolbar>

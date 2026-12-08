@@ -133,6 +133,7 @@ module ForemanAnsibleDirectorTests
             ownable: @collection_role,
             organization: @organization
           )
+          User.current = users(:admin)
         end
 
         test 'returns a hash with expected keys' do

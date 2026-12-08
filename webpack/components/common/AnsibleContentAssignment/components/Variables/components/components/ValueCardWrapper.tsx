@@ -1,12 +1,12 @@
 import React, { ReactElement } from 'react';
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import {
-  AnsibleVariable,
-  AnsibleVariableBinding,
   AnsibleVariableDataType,
 } from '../../../../../../../types/AnsibleVariableTypes';
 import { ValueCard } from './ValueCard';
 import { ContentResolutionNode } from '../../../../../../../types/AnsibleContentAssignmentTypes';
 import { useAdContext } from '../../../../../../../helpers/adContext';
+import { AdPermissions } from '../../../../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface ValueCardWrapperPropsForVariable {
   variant: 'variable';
@@ -40,6 +40,9 @@ export const ValueCardWrapper = ({
 
   const ctx = useAdContext();
 
+  const userCanEditVariables = usePermissions([AdPermissions.ansibleVariables.edit]);
+  const userCanEditBindings = usePermissions([AdPermissions.ansibleVariableBindings.edit]);
+
   const formattedValueCard = (): ReactElement => {
     if (variant === 'variable') {
       return (
@@ -51,7 +54,7 @@ export const ValueCardWrapper = ({
           itemValue={draftValue}
           valueTransformer={'static'}
           valueQuery={'local'}
-          isDisabled={!isTargetNode && !ctx.settings.ansible_director_vars_cross_node_editing}
+          isDisabled={!userCanEditVariables || !isTargetNode && !ctx.settings.ansible_director_vars_cross_node_editing}
         />
       );
     }
@@ -66,7 +69,7 @@ export const ValueCardWrapper = ({
           valueTransformer={'static'}
           valueQuery={'local'}
           crn={crn}
-          isDisabled={!isTargetNode && !ctx.settings.ansible_director_vars_cross_node_editing}
+          isDisabled={!userCanEditBindings || !isTargetNode && !ctx.settings.ansible_director_vars_cross_node_editing}
         />
       );
     }
