@@ -11,10 +11,13 @@ import {
 
 import { translate as _, sprintf as __ } from 'foremanReact/common/I18n';
 
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import { AnsibleLceComponentHeaderActions } from './AnsibleLceComponentHeaderActions';
 import { AnsibleLce } from '../../../../types/AnsibleEnvironmentsTypes';
 import { useToasts } from '../../../../helpers/toasts/useToasts';
 import { LifecycleEnvironment } from '../../../../resources/clients/LifecycleEnvironment';
+import { PermittedButton } from '../../../common/PermittedButton';
+import { AdPermissions } from '../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface AnsibleLceComponentProps {
   lce: AnsibleLce;
@@ -51,6 +54,8 @@ export const AnsibleLceComponent: React.FC<AnsibleLceComponentProps> = ({
   }, [lce]);
 
   const { withToast } = useToasts();
+
+  const userCanViewEeName = usePermissions([AdPermissions.executionEnvironments.view, AdPermissions.ansibleLce.edit]);
 
   const handleLceUpdate = (): void => {
     if (editMode) {
@@ -132,7 +137,6 @@ export const AnsibleLceComponent: React.FC<AnsibleLceComponentProps> = ({
           actions: (
             <AnsibleLceComponentHeaderActions
               lce={lce}
-              pathEditMode={pathEditMode}
               editMode={editMode}
               handleEdit={handleLceUpdate}
               handleDestroy={handleDestroy}
@@ -172,18 +176,23 @@ export const AnsibleLceComponent: React.FC<AnsibleLceComponentProps> = ({
                 color: 'var(--pf-global--Color--200)',
               }}
             >
-              {_('Execution Environment:')}
-              <Button
+              {_('Execution Environment: ')}
+              <PermittedButton
+                requiredPermissions={[AdPermissions.executionEnvironments.view, AdPermissions.ansibleLce.edit]}
                 onClick={handleEditExecutionEnv}
                 component="a"
                 isInline
                 variant="link"
                 iconPosition="end"
               >
-                {lifecycleEnvironment.execution_environment
-                  ? lifecycleEnvironment.execution_environment.name
-                  : 'None'}
-              </Button>
+                {
+                  userCanViewEeName
+                    ? lifecycleEnvironment.execution_environment
+                      ? lifecycleEnvironment.execution_environment.name
+                      : _('None')
+                    : _('Unknown')
+                }
+              </PermittedButton>
             </div>
           </SplitItem>
           <SplitItem isFilled />

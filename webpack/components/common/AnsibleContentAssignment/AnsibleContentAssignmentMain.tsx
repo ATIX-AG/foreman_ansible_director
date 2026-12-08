@@ -5,6 +5,8 @@ import { AnsibleContentAssignmentWrapper } from './AnsibleContentAssignmentWrapp
 import { AnsibleContentSource } from '../../../types/AnsibleContentTypes';
 import { AssignmentContextWrapper } from './AssignmentContext';
 import { AlertModalProvider } from '../Alerts/AlertContext';
+import { Permitted } from '../Permitted';
+import { AdPermissions } from '../../../constants/foremanAnsibleDirectorPermissions';
 
 interface AnsibleContentAssignmentWrapperWrapperProps {
   dataInterface: 'api' | 'dom';
@@ -29,7 +31,11 @@ export const AnsibleContentAssignmentMain = ({
         crnName={crnName}
         crnId={crnId}
       >
-        <AnsibleContentAssignmentWrapper />
+        <Permitted
+          requiredPermissions={[AdPermissions.assignments.view]}
+        >
+          <AnsibleContentAssignmentWrapper />
+        </Permitted>
       </AssignmentContextWrapper>
     </AlertModalProvider>
   );

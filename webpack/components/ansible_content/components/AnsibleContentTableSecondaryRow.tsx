@@ -61,7 +61,7 @@ const AnsibleContentTableSecondaryRow: React.FC<AnsibleContentTableSecondaryRowP
           </Button>
         </Td>
         <Td isActionCell>
-          <ActionsColumn items={rowActions(version)} />
+          <ActionsColumn items={[destroyAction(version)]} />
         </Td>
       </Tr>
     ));
@@ -72,6 +72,7 @@ const AnsibleContentTableSecondaryRow: React.FC<AnsibleContentTableSecondaryRowP
 
   const destroyAction = (version: AnsibleContentVersionWithCount): IAction => ({
     title: _('Delete'),
+    isDisabled: !userCanDestroyContent,
     onClick: () => {
       setIsConfirmationModalOpen(true);
       setConfirmationModalTitle(
@@ -98,10 +99,6 @@ const AnsibleContentTableSecondaryRow: React.FC<AnsibleContentTableSecondaryRowP
       });
     },
   });
-
-  const rowActions = (version: AnsibleContentVersionWithCount): IAction[] => [
-    ...(userCanDestroyContent ? [destroyAction(version)] : []),
-  ];
 
   return (
     <Tr isExpanded={isExpanded}>

@@ -6,6 +6,7 @@ interface PermittedProps {
   requiredPermissions?: string[];
   children?: ReactNode;
   unpermittedComponent?: ReactNode;
+  conjunction?: 'and' | 'or';
 }
 
 /**
@@ -15,17 +16,20 @@ interface PermittedProps {
  * @param {array<string>} requiredPermissions: An array of permission string.
  * @param {node} children: The node to be conditionally rendered
  * @param {node} unpermittedComponent: Component to be rendered if the desired permission is not met. Defaults to null.
+ * @param {'and' | 'or'} conjunction: Flag to decide whether the component requires all given permissions or at least one. Default: 'and'.
  */
 export const Permitted = ({
   requiredPermissions,
   children,
   unpermittedComponent,
+  conjunction = 'and',
 }: PermittedProps): ReactElement => {
   const userPermissions = useForemanPermissions();
 
   const isPermitted =
-    requiredPermissions &&
-    requiredPermissions.every(permission => userPermissions.has(permission));
+    requiredPermissions && (conjunction == 'and'
+      ? requiredPermissions.every(permission => userPermissions.has(permission))
+      : requiredPermissions.some(permission => userPermissions.has(permission)));
 
   if (isPermitted) {
     return <>{children}</>;

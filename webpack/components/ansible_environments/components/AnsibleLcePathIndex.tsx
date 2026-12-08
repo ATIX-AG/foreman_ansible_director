@@ -2,6 +2,7 @@ import React from 'react';
 import { Stack, StackItem, Divider } from '@patternfly/react-core';
 
 import { translate as _, sprintf as __ } from 'foremanReact/common/I18n';
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import {
   AnsibleLce,
   AnsibleLcePath,
@@ -14,6 +15,7 @@ import { ConfirmationModal } from '../../../helpers/components/ConfirmationModal
 import { ContentUnitVersionPickerModal } from '../../common/ContentUnitVersionPicker/ContentUnitVersionPickerModal';
 import { useToasts } from '../../../helpers/toasts/useToasts';
 import { LifecycleEnvironment } from '../../../resources/clients/LifecycleEnvironment';
+import { AdPermissions } from '../../../constants/foremanAnsibleDirectorPermissions';
 
 interface AnsibleLcePathIndexProps {
   lcePaths: AnsibleLcePath[];
@@ -52,6 +54,10 @@ export const AnsibleLcePathIndex: React.FC<AnsibleLcePathIndexProps> = ({
     setConfirmationModalOnConfirm,
   ] = React.useState<() => void>(() => () => {});
 
+  const userCanViewLibrary = usePermissions(
+    [AdPermissions.ansibleContent.view, AdPermissions.executionEnvironments.view]
+  );
+
   const { withToast } = useToasts();
 
   const handleLceContentUpdate = async (lceId: number, cuvIds: number[]): Promise<void> => {
@@ -72,13 +78,15 @@ export const AnsibleLcePathIndex: React.FC<AnsibleLcePathIndexProps> = ({
   return (
     <>
       <Stack>
-        <StackItem
-          style={{
-            padding: '10px 20px 10px 20px',
-          }}
-        >
-          <AnsibleLibraryOverview />
-        </StackItem>
+        {userCanViewLibrary && (
+          <StackItem
+            style={{
+              padding: '10px 20px 10px 20px',
+            }}
+          >
+            <AnsibleLibraryOverview />
+          </StackItem>
+        )}
         <Divider component="div" style={{ padding: '10px 20px 10px 20px' }} />
         {lcePaths.map(lcePath => (
           <StackItem

@@ -16,6 +16,8 @@ import DatabaseIcon from '@patternfly/react-icons/dist/esm/icons/database-icon';
 import { translate as _ } from 'foremanReact/common/I18n';
 import { AnsibleCollectionRoleWithVarCount } from '../../../../types/AnsibleContentTypes';
 import { VariableListWrapper } from './VariableListWrapper';
+import { Permitted } from '../../../common/Permitted';
+import { AdPermissions } from '../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface CollectionRoleOverviewProps {
   collectionName: string;
@@ -124,15 +126,17 @@ export const CollectionRoleOverview = ({
             </EmptyState>
           </Bullseye>
         ) : (
-          <VariableListWrapper
-            roleId={selectedRole.id}
-            assignable={{
-              assignable_name: collectionName,
-              assignable_namespace: collectionNamespace,
-              assignable_type: 'ForemanAnsibleDirector::AnsibleCollectionRole',
-              assignable_role_name: selectedRole.roleName,
-            }}
-          />
+          <Permitted requiredPermissions={[AdPermissions.ansibleVariables.view]}>
+            <VariableListWrapper
+              roleId={selectedRole.id}
+              assignable={{
+                assignable_name: collectionName,
+                assignable_namespace: collectionNamespace,
+                assignable_type: 'ForemanAnsibleDirector::AnsibleCollectionRole',
+                assignable_role_name: selectedRole.roleName,
+              }}
+            />
+          </Permitted>
         )}
       </GridItem>
     </Grid>

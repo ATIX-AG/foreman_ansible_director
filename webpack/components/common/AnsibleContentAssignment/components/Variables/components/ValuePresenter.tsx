@@ -10,6 +10,7 @@ import { dump, load } from 'js-yaml';
 import { translate as _ } from 'foremanReact/common/I18n';
 import OutlinedDizzyIcon from '@patternfly/react-icons/dist/esm/icons/outlined-dizzy-icon';
 import global_warning_color_100 from '@patternfly/react-tokens/dist/esm/global_warning_color_100';
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import { AnsibleVariableDataType, AnsibleVariableParsedType } from '../../../../../../types/AnsibleVariableTypes';
 import {
   YamlAdapter,
@@ -34,6 +35,8 @@ import {
   ArrayAdapter,
 } from '../../../../../ansible_content/components/AnsibleVariablesOverview/VariableManagementModal/ValueAdapters/ArrayAdapter';
 import { CrossNodeDisabledAlert } from './components/CrossNodeDisabledAlert';
+import { PermissionDeniedAlert } from '../../../../PermissionDeniedAlert';
+import { AdPermissions } from '../../../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface ValuePresenterBaseProps {
   variant: 'variable' | 'binding';
@@ -64,6 +67,9 @@ export const ValuePresenter = ({
   isDisabled,
   crn,
 }: ValuePresenterProps): ReactElement | null => {
+
+  const userCanEditVariables = usePermissions([AdPermissions.ansibleVariables.edit]);
+  const userCanEditBindings = usePermissions([AdPermissions.ansibleVariableBindings.edit]);
 
   let loadedValue: AnsibleVariableParsedType;
 
@@ -187,9 +193,14 @@ export const ValuePresenter = ({
     <>
       {isDisabled && (variant === 'binding'
         ? (
-          <CrossNodeDisabledAlert variant={variant} crn={crn} />
+          userCanEditBindings
+            ? <CrossNodeDisabledAlert variant={variant} crn={crn} />
+            : <PermissionDeniedAlert requiredPermissions={[AdPermissions.ansibleVariableBindings.edit]} />
         )
-        : (<CrossNodeDisabledAlert variant={variant} />)
+        : (userCanEditVariables
+          ? <CrossNodeDisabledAlert variant={variant} />
+          : <PermissionDeniedAlert requiredPermissions={[AdPermissions.ansibleVariables.edit]} />
+        )
       )}
 
       <Bullseye>
