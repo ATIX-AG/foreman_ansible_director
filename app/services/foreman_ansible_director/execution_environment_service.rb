@@ -78,7 +78,9 @@ module ForemanAnsibleDirector
           unless env_root_repository.nil?
             if env_root_repository.repositories.size == 1
               ::ForemanTasks.async_task(
-                ::Actions::Katello::Repository::Destroy, env_root_repository.repositories[0]
+                ::Actions::Katello::Repository::Destroy,
+                env_root_repository.repositories[0],
+                remove_from_content_view_versions: true
               )
             else
               applicable_images = env_root_repository.repositories.select do |repo|
@@ -86,7 +88,9 @@ module ForemanAnsibleDirector
               end
               if applicable_images.size == 1
                 ::ForemanTasks.async_task(
-                  ::Actions::Katello::Repository::Destroy, applicable_images[0]
+                  ::Actions::Katello::Repository::Destroy,
+                  applicable_images[0],
+                  remove_from_content_view_versions: true
                 )
               else
                 ctx.add_error(
