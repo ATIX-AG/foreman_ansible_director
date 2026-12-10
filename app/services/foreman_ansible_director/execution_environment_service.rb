@@ -25,9 +25,21 @@ module ForemanAnsibleDirector
 
       def import_execution_environment(name:,
                                        container_image_url:,
-                                       organization_id:)
+                                       organization_id:,
+                                       ssl_ca_certificate_id: nil,
+                                       ssl_client_certificate_id: nil,
+                                       ssl_client_key_id: nil,
+                                       upstream_username: nil,
+                                       upstream_password: nil)
 
         container_image_url_components = verify_pull_url!(container_image_url: container_image_url)
+        content_credentials = find_content_credentials!(
+          ssl_ca_certificate_id: ssl_ca_certificate_id,
+          ssl_client_certificate_id: ssl_client_certificate_id,
+          ssl_client_key_id: ssl_client_key_id,
+          organization_id: organization_id
+        )
+
         env = ActiveRecord::Base.transaction do
           ::ForemanAnsibleDirector::ExecutionEnvironment.create!(
             name: name,
@@ -40,7 +52,10 @@ module ForemanAnsibleDirector
 
         task = clone_execution_environment_image(
           execution_environment: env,
-          container_image_url_components: container_image_url_components
+          container_image_url_components: container_image_url_components,
+          content_credentials: content_credentials,
+          upstream_username: upstream_username,
+          upstream_password: upstream_password
         )
         env.update!(latest_task_id: task.id)
         env
@@ -157,29 +172,56 @@ module ForemanAnsibleDirector
       end
 
       def clone_execution_environment_image(execution_environment:,
-                                            container_image_url_components:)
+                                            container_image_url_components:,
+                                            content_credentials:,
+                                            upstream_username:,
+                                            upstream_password:)
 
         staging_product = find_staging_product!(execution_environment: execution_environment)
 
         opts = katello_repository_options(
           execution_environment: execution_environment,
           staging_product_id: staging_product.id,
-          container_image_url_components: container_image_url_components
+          container_image_url_components: container_image_url_components,
+          content_credentials: content_credentials,
+          upstream_username: upstream_username,
+          upstream_password: upstream_password
         )
 
-        ::ForemanAnsibleDirector::ActionService.trigger(
-          ::ForemanAnsibleDirector::Actions::ExecutionEnvironment::Import,
-          task_args: {
-            execution_environment_id: execution_environment.id,
-            katello_repository_options: opts,
-          },
-          mode: :async
-        )
+        root_repository = staging_product.add_repo(opts)
+
+        begin
+          ::ForemanAnsibleDirector::ActionService.trigger(
+            ::ForemanAnsibleDirector::Actions::ExecutionEnvironment::Import,
+            task_args: {
+              execution_environment_id: execution_environment.id,
+              root_repository: root_repository,
+            },
+            mode: :async
+          )
+        rescue ::Katello::Errors::Pulp3Error => e
+          # The user has no ability to retrigger the import at the moment.
+          destroy_execution_environment(execution_environment)
+
+          ctx.add_error(::ForemanAnsibleDirector::Issues::Errors::InvalidCertificateError.new(
+            exception_message: e.message,
+            execution_environment_name: execution_environment.name,
+            cc_ca_name: content_credentials[:ssl_ca_cert]&.name,
+            cc_cert_name: content_credentials[:ssl_client_cert]&.name,
+            cc_key_name: content_credentials[:ssl_client_key]&.name
+          ), critical: true)
+        end
       end
 
       private
 
       def verify_pull_url!(container_image_url:)
+        unless container_image_url == container_image_url.downcase
+          ctx.add_error(::ForemanAnsibleDirector::Issues::Errors::InvalidRegistryURL.new(
+            container_image_url: container_image_url
+          ), critical: true)
+        end
+
         url = URI.parse(container_image_url)
 
         unless %w[http https].include?(url.scheme)
@@ -247,9 +289,29 @@ module ForemanAnsibleDirector
         staging_product
       end
 
+      def find_content_credentials!(ssl_ca_certificate_id:,
+                                    ssl_client_certificate_id:,
+                                    ssl_client_key_id:,
+                                    organization_id:)
+        {
+          ssl_ca_cert: ssl_ca_certificate_id,
+          ssl_client_cert: ssl_client_certificate_id,
+          ssl_client_key: ssl_client_key_id,
+        }.compact.transform_values do |credential_id|
+          ::Katello::ContentCredential.readable.find_by!(
+            id: credential_id,
+            organization_id: organization_id,
+            content_type: 'cert'
+          )
+        end
+      end
+
       def katello_repository_options(execution_environment:,
                                      staging_product_id:,
-                                     container_image_url_components:)
+                                     container_image_url_components:,
+                                     content_credentials:,
+                                     upstream_username:,
+                                     upstream_password:)
         ActiveSupport::HashWithIndifferentAccess.new(
           {
             name: "#{::ForemanAnsibleDirector::Constants::EE_IMAGE_BASENAME}_#{execution_environment.id}",
@@ -263,7 +325,9 @@ module ForemanAnsibleDirector
             include_tags: [container_image_url_components[:tag]],
             mirroring_policy: 'mirror_content_only',
             verify_ssl_on_sync: Setting[:ansible_director_ee_import_verify_ssl],
-          }
+            upstream_username: upstream_username,
+            upstream_password: upstream_password,
+          }.merge(content_credentials)
         )
       end
     end

@@ -10,6 +10,7 @@ import {
   ModalVariant,
   Popover,
   TextInput,
+  ExpandableSection,
 } from '@patternfly/react-core';
 import { sprintf as __, translate as _ } from 'foremanReact/common/I18n';
 import HelpIcon from '@patternfly/react-icons/dist/esm/icons/help-icon';
@@ -18,6 +19,10 @@ import { useForemanOrganization } from 'foremanReact/Root/Context/ForemanContext
 import { pfValidationState } from '../../../types/common';
 import { ExecutionEnvironment } from '../../../resources/clients/ExecutionEnvironment';
 import { useToasts } from '../../../helpers/toasts/useToasts';
+import {
+  ImportModalAuthSection,
+  RegistryAuth,
+} from './components/ImportModalAuthSection';
 
 interface ExecutionEnvImportModalProps {
   onAbort: () => void;
@@ -45,9 +50,24 @@ export const ExecutionEnvImportModal = ({
     false
   );
 
+  const [isAuthSectionOpen, setIsAuthSectionOpen] = React.useState<boolean>(false);
+  const [registryAuth, setRegistryAuth] = React.useState<RegistryAuth>(
+    {
+      ssl_ca_certificate_id: null,
+      ssl_client_certificate_id: null,
+      ssl_client_key_id: null,
+      upstream_username: '',
+      upstream_password: '',
+    }
+  );
+
   const validatePullUrl = (value: string): { state: pfValidationState; value: string; helperText: string } => {
     if (value.length === 0) {
       return { state: 'error', value, helperText: _('Pull URL may not be empty.') };
+    }
+
+    if (value !== value.toLowerCase()) {
+      return { state: 'error', value, helperText: _('Pull URL must be lowercase.') };
     }
 
     if (!/^https?:\/\//.test(value)) {
@@ -87,6 +107,11 @@ export const ExecutionEnvImportModal = ({
         execution_environment: {
           name,
           container_image_url,
+          ssl_ca_certificate_id: registryAuth.ssl_ca_certificate_id ?? undefined,
+          ssl_client_certificate_id: registryAuth.ssl_client_certificate_id ?? undefined,
+          ssl_client_key_id: registryAuth.ssl_client_key_id ?? undefined,
+          upstream_username: registryAuth.upstream_username || undefined,
+          upstream_password: registryAuth.upstream_password || undefined,
         },
       }),
     });
@@ -126,14 +151,14 @@ export const ExecutionEnvImportModal = ({
           />
         </FormGroup>
         <FormGroup
-          label={_('Image URL')}
+          label={_('Container image URL')}
           labelIcon={
             <Popover
               headerContent={
                 _('Container image URL')
               }
               bodyContent={_(
-                'Ensure this image is pullable without authentication.'
+                'Ensure this image is pullable, either without authentication or with the credentials provided below.'
               )}
               triggerAction={'hover'}
             >
@@ -170,6 +195,18 @@ export const ExecutionEnvImportModal = ({
           )}
         </FormGroup>
       </Form>
+      <div style={{ paddingTop: 'var(--pf-v5-global--spacer--lg)' }}>
+        <ExpandableSection
+          toggleText={_('Container registry authentication')}
+          onToggle={() => setIsAuthSectionOpen(!isAuthSectionOpen)}
+          isExpanded={isAuthSectionOpen}
+        >
+          <ImportModalAuthSection
+            registryAuth={registryAuth}
+            onRegistryAuthChange={setRegistryAuth}
+          />
+        </ExpandableSection>
+      </div>
     </Modal>
   );
 };

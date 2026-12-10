@@ -7,7 +7,7 @@ import {
 import { DEBOUNCE_DELAY_MS } from '../constants';
 import { useAdContext } from '../adContext';
 
-type UseHybridSearchProps<TEntity, TOption> = UseHybridSearchPropsBase<
+export type UseHybridSearchProps<TEntity, TOption> = UseHybridSearchPropsBase<
   TEntity,
   TOption
 > &

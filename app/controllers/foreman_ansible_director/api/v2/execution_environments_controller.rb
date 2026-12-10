@@ -97,10 +97,41 @@ module ForemanAnsibleDirector
             desc: <<~DESC,
               Fully-qualified container image URL of the Execution Environment image.
               The URL must contain a scheme and an image tag.
-              The container image must be pullable by an unauthenticated user.
             DESC
             example: 'https://ghcr.io/ansible-community/community-ee-base:latest',
             required: true
+          param :ssl_ca_certificate_id,
+            :number,
+            desc: <<~DESC,
+              Identifier of the content credential that holds the SSL CA certificate to verify the container registry.
+              Must be of type "cert".
+            DESC
+            required: false
+          param :ssl_client_certificate_id,
+            :number,
+            desc: <<~DESC,
+              Identifier of the content credential that holds the SSL client certificate to#{' '}
+              authorize against the container registry.
+              Must be of type "cert".
+            DESC
+            required: false
+          param :ssl_client_key_id,
+            :number,
+            desc: <<~DESC,
+              Identifier of the content credential that holds the SSL client key to#{' '}
+              authorize against the container registry.
+              Must be of type "cert".
+            DESC
+            required: false
+          param :upstream_username,
+            String,
+            desc: N_('Username to authenticate against the container registry.'),
+            example: 'registry-user',
+            required: false
+          param :upstream_password,
+            String,
+            desc: N_('Password to authenticate against the container registry.'),
+            required: false
         end
         # TRANSLATORS: ApiDoc, do not translate!
         example <<~EXAMPLE
@@ -119,7 +150,12 @@ module ForemanAnsibleDirector
           ::ForemanAnsibleDirector::ExecutionEnvironmentService.import_execution_environment(
             name: permitted_params[:name],
             container_image_url: permitted_params[:container_image_url],
-            organization_id: @organization.id
+            organization_id: @organization.id,
+            ssl_ca_certificate_id: permitted_params[:ssl_ca_certificate_id],
+            ssl_client_certificate_id: permitted_params[:ssl_client_certificate_id],
+            ssl_client_key_id: permitted_params[:ssl_client_key_id],
+            upstream_username: permitted_params[:upstream_username],
+            upstream_password: permitted_params[:upstream_password]
           )
         end
 
@@ -246,7 +282,12 @@ module ForemanAnsibleDirector
           params.require(:execution_environment).permit(
             :name,
             :container_image_url,
-            :ansible_version
+            :ansible_version,
+            :ssl_ca_certificate_id,
+            :ssl_client_certificate_id,
+            :ssl_client_key_id,
+            :upstream_username,
+            :upstream_password
           )
         end
 
@@ -266,7 +307,12 @@ module ForemanAnsibleDirector
           {
             name: name,
             container_image_url: container_image_url,
-          }
+            ssl_ca_certificate_id: root_node[:ssl_ca_certificate_id],
+            ssl_client_certificate_id: root_node[:ssl_client_certificate_id],
+            ssl_client_key_id: root_node[:ssl_client_key_id],
+            upstream_username: root_node[:upstream_username],
+            upstream_password: root_node[:upstream_password],
+          }.compact
         end
 
         def execution_environment_partial_params(variant:)

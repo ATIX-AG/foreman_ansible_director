@@ -290,6 +290,15 @@ module ForemanAnsibleDirectorTests
             assert_equal 1, ctx.errors.length
             assert_instance_of ForemanAnsibleDirector::Issues::Errors::InvalidRegistryURL, ctx.errors.first
           end
+
+          test 'raises error when url contains uppercase characters' do
+            assert_raises(ForemanAnsibleDirector::Issues::CriticalErrorException) do
+              ::ForemanAnsibleDirector::ExecutionEnvironmentService.send(:verify_pull_url!, container_image_url: 'https://Quay.io/namespace/Repo:Latest')
+            end
+
+            assert_equal 1, ctx.errors.length
+            assert_instance_of ForemanAnsibleDirector::Issues::Errors::InvalidRegistryURL, ctx.errors.first
+          end
         end
 
         describe '#build_execution_environment' do
@@ -440,7 +449,7 @@ module ForemanAnsibleDirectorTests
         end
 
         describe '#clone_execution_environment_image' do
-          test 'triggers import action with correct katello_repository_options' do
+          test 'triggers import action with non-persisting root repository' do
             ee = FactoryBot.create(:execution_environment, organization: @organization)
 
             url_components = {
@@ -460,28 +469,32 @@ module ForemanAnsibleDirectorTests
                 ::ForemanAnsibleDirector::ExecutionEnvironmentService.clone_execution_environment_image(
                   execution_environment: ee,
                   container_image_url_components: url_components,
+                  content_credentials: {},
+                  upstream_username: nil,
+                  upstream_password: nil,
                 )
               end
             end
 
 
             assert import_triggered
-            assert_not_nil received_task_args[:katello_repository_options]
+            assert_not_nil received_task_args[:root_repository]
 
-            opts = received_task_args[:katello_repository_options]
+            root_repository = received_task_args[:root_repository]
+            refute root_repository.persisted?
             expected_name = "#{::ForemanAnsibleDirector::Constants::EE_IMAGE_BASENAME}_#{ee.id}"
             expected_label = "#{::ForemanAnsibleDirector::Constants::EE_IMAGE_BASENAME}_#{ee.id}"
-            assert_equal expected_name, opts[:name]
-            assert_equal expected_label, opts[:label]
-            assert_equal 'immediate', opts[:download_policy]
-            assert_equal true, opts[:unprotected]
-            assert_equal 'docker', opts[:content_type]
-            assert_equal 'mirror_content_only', opts[:mirroring_policy]
-            assert_equal @staging_product.id, opts['product_id']
-            assert_equal 'https://ghcr.io/', opts[:url]
-            assert_equal 'ansible-community/community-ee-base', opts[:docker_upstream_name]
-            assert_includes opts[:include_tags], '2.21.5-1'
-            assert_equal true, opts[:verify_ssl_on_sync]
+            assert_equal expected_name, root_repository[:name]
+            assert_equal expected_label, root_repository[:label]
+            assert_equal 'immediate', root_repository[:download_policy]
+            assert_equal true, root_repository[:unprotected]
+            assert_equal 'docker', root_repository[:content_type]
+            assert_equal 'mirror_content_only', root_repository[:mirroring_policy]
+            assert_equal @staging_product.id, root_repository['product_id']
+            assert_equal 'https://ghcr.io/', root_repository[:url]
+            assert_equal 'ansible-community/community-ee-base', root_repository[:docker_upstream_name]
+            assert_includes root_repository[:include_tags], '2.21.5-1'
+            assert_equal true, root_repository[:verify_ssl_on_sync]
           end
         end
 
@@ -500,6 +513,9 @@ module ForemanAnsibleDirectorTests
               execution_environment: ee,
               staging_product_id: @staging_product.id,
               container_image_url_components: url_components,
+              content_credentials: {},
+              upstream_username: nil,
+              upstream_password: nil,
             )
 
             assert_instance_of ActiveSupport::HashWithIndifferentAccess, result
@@ -519,6 +535,9 @@ module ForemanAnsibleDirectorTests
               execution_environment: ee,
               staging_product_id: @staging_product.id,
               container_image_url_components: url_components,
+              content_credentials: {},
+              upstream_username: nil,
+              upstream_password: nil,
             )
 
             assert_equal "#{::ForemanAnsibleDirector::Constants::EE_IMAGE_BASENAME}_42", result[:name]
@@ -539,6 +558,9 @@ module ForemanAnsibleDirectorTests
               execution_environment: ee,
               staging_product_id: @staging_product.id,
               container_image_url_components: url_components,
+              content_credentials: {},
+              upstream_username: nil,
+              upstream_password: nil,
             )
 
             assert_equal 'https://localhost:5000/', result[:url]
@@ -560,12 +582,16 @@ module ForemanAnsibleDirectorTests
               execution_environment: ee,
               staging_product_id: @staging_product.id,
               container_image_url_components: url_components,
+              content_credentials: {},
+              upstream_username: nil,
+              upstream_password: nil,
             )
 
             expected_keys = [
               :name, :label, :download_policy, :content_type, :unprotected,
               :product_id, :url, :docker_upstream_name, :include_tags,
-              :mirroring_policy, :verify_ssl_on_sync
+              :mirroring_policy, :verify_ssl_on_sync,
+              :upstream_username, :upstream_password
             ]
             expected_keys.each do |key|
               assert result.key?(key), "Expected result to include key #{key}"

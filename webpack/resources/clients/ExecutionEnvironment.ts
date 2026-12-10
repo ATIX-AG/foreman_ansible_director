@@ -4,17 +4,24 @@ import {
 } from '../../types/AnsibleExecutionEnvTypes';
 import { ApiResponse, backendRequest } from '../backendClient';
 import { Organizable } from '../types';
-import { Task } from '../../types/common';
 
 export interface ExecutionEnvironmentCreatePayload extends Organizable {
   execution_environment: ExecutionEnvironmentDraft;
+}
+
+export interface ExecutionEnvironmentImportAuth {
+  ssl_ca_certificate_id?: number;
+  ssl_client_certificate_id?: number;
+  ssl_client_key_id?: number;
+  upstream_username?: string;
+  upstream_password?: string;
 }
 
 export interface ExecutionEnvironmentImportPayload extends Organizable {
   execution_environment: Pick<
     ExecutionEnvironmentDraft,
     'name' | 'container_image_url'
-  >;
+  > & ExecutionEnvironmentImportAuth;
 }
 
 export interface ExecutionEnvironmentUpdateFullPayload {
