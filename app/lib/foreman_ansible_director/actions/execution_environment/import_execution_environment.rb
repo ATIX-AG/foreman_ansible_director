@@ -8,19 +8,15 @@ module ForemanAnsibleDirector
 
         input_format do
           param :execution_environment_id
-          param :katello_repository_options, Hash, required: true
+          param :root_repository_name, String, required: true
         end
 
         def plan(args)
           execution_environment_id = args[:execution_environment_id]
-          katello_repository_options = args[:katello_repository_options]
+          root_repository_name = args[:root_repository_name]
 
-          staging_product = ::Katello::Product.find_by(id: katello_repository_options[:product_id])
-          root_repository = staging_product.add_repo(katello_repository_options)
-
-          plan_action(::Actions::Katello::Repository::CreateRoot, root_repository)
           plan_self(
-            repository_name: katello_repository_options[:name],
+            repository_name: root_repository_name,
             execution_environment_id: execution_environment_id
           )
         end

@@ -16,7 +16,7 @@ module ForemanAnsibleDirector
         def message
           <<~MESSAGE
             Container image URL "#{@container_image_url}" is invalid.
-            It must include a scheme ("http://" or "https://"), a repository and a tag.
+            It must be entirely lowercase and include a scheme ("http://" or "https://"), a repository and a tag.
             Example: "https://registry.example.com/repository/container-image:1.2.3".
           MESSAGE
         end
