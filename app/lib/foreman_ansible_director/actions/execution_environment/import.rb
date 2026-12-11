@@ -40,7 +40,7 @@ module ForemanAnsibleDirector
 
           unless katello_action_wrapper_output[:success_count] == katello_action_wrapper_output[:total_count]
             raise "Foreman failed to download the container image from #{env.container_image_url}.
-                    Check the subtask's logs for more details."
+                    Check the logs of the subtask for more details."
           end
 
           container_repository = root_repository.repositories.first
