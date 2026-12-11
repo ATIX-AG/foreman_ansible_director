@@ -38,6 +38,8 @@ import { getYamlValidity, YamlValidity } from '../utils';
 import { useAdContext } from '../../../../../../helpers/adContext';
 import { CrossNodeDisabledAlert } from './components/CrossNodeDisabledAlert';
 import { CollectionRoleAssignable } from '../../../../../../types/DynamicAssignmentTypes';
+import { PermittedButton } from '../../../../PermittedButton';
+import { AdPermissions } from '../../../../../../constants/foremanAnsibleDirectorPermissions';
 
 interface BindingDetailModalProps {
   variable: AnsibleVariable;
@@ -293,7 +295,8 @@ export const BindingDetailModal = ({
                 )}
                 <EmptyStateFooter>
                   <EmptyStateActions>
-                    <Button
+                    <PermittedButton
+                      requiredPermissions={[AdPermissions.ansibleVariableBindings.create]}
                       variant="primary"
                       onClick={() => updateDraft(tabKey, {
                         type: variable.data_type,
@@ -303,7 +306,7 @@ export const BindingDetailModal = ({
                       isDisabled={!isTargetNode && !ctx.settings.ansible_director_vars_cross_node_editing}
                     >
                       {_('Create new binding')}
-                    </Button>
+                    </PermittedButton>
                   </EmptyStateActions>
                 </EmptyStateFooter>
               </EmptyState>

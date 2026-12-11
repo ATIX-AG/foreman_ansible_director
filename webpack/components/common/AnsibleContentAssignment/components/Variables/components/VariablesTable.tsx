@@ -8,6 +8,7 @@ import {
 } from '@patternfly/react-core';
 import { PencilAltIcon } from '@patternfly/react-icons';
 import { sprintf as __, translate as _ } from 'foremanReact/common/I18n';
+import { usePermissions } from 'foremanReact/common/hooks/Permissions/permissionHooks';
 import {
   AnsibleVariable,
   BoundAnsibleVariable,
@@ -21,6 +22,8 @@ import { crColorHierarchy, crnTypeUiString } from '../../../helpers';
 import { VariablesTableToolbar } from './VariablesTableToolbar';
 import { InlineValueRenderer } from './InlineValueRenderer';
 import { hierarchyIconMap } from '../../../AnsibleContentAssignment';
+import { AdPermissions } from '../../../../../../constants/foremanAnsibleDirectorPermissions';
+import { PermittedButton } from '../../../../PermittedButton';
 
 interface VariablesTableProps {
   variables: BoundAnsibleVariable[];
@@ -42,6 +45,8 @@ export const VariablesTable = ({ variables, resolutionHierarchy, onItemClick }: 
 
   const [activeSortKey, setActiveSortKey] = React.useState<sortableKeys>('variableName');
   const [activeSortDirection, setActiveSortDirection] = React.useState<sortDirection | undefined>('asc');
+
+  const userCanViewBindings = usePermissions([AdPermissions.ansibleVariableBindings.view]);
 
   const columnNames = {
     variableName: _('Name'),
@@ -133,34 +138,49 @@ export const VariablesTable = ({ variables, resolutionHierarchy, onItemClick }: 
               </Td>
               <Td dataLabel={columnNames.resolverStatus}>
                 {
-                  variable.binding ? (
-                    <>
-                      <Label color={'green'}>{'Binding'}</Label>
-                      {' '}
-                      <Label
-                        icon={hierarchyIconMap[variable.binding.consumable_type]}
-                        color={
-                          crColorHierarchy[resolutionHierarchy.findIndex(
-                            v => v.type === variable.binding?.consumable_type &&
+                  userCanViewBindings
+                    ? variable.binding
+                      ? (
+                        <>
+                          <Label color={'green'}>{'Binding'}</Label>
+                          {' '}
+                          <Label
+                            icon={hierarchyIconMap[variable.binding.consumable_type]}
+                            color={
+                              crColorHierarchy[resolutionHierarchy.findIndex(
+                                v => v.type === variable.binding?.consumable_type &&
+                              v.id === variable.binding?.consumable_id
+                              ) % crColorHierarchy.length]
+                            }
+                          >
+                            {resolutionHierarchy.findIndex(
+                              v => v.type === variable.binding?.consumable_type &&
                             v.id === variable.binding?.consumable_id
-                          ) % crColorHierarchy.length]
-                        }
-                      >
-                        {resolutionHierarchy.findIndex(
-                          v => v.type === variable.binding?.consumable_type &&
-                            v.id === variable.binding?.consumable_id
-                        ) === resolutionHierarchy.length - 1
-                          ? __(_('This %(crnType)s'), { crnType: crnTypeUiString[variable.binding.consumable_type] })
-                          : variable.binding.consumable_name}
-                      </Label>
-                    </>
-                  ) : <Label>{_('Default value')}</Label>
+                            ) === resolutionHierarchy.length - 1
+                              ? __(_('This %(crnType)s'), { crnType: crnTypeUiString[variable.binding.consumable_type] })
+                              : variable.binding.consumable_name}
+                          </Label>
+                        </>
+                      )
+                      : <Label>{_('Default value')}</Label>
+                    : <Label>{_('Unknown value source')}</Label>
                 }
               </Td>
               <Td>
                 <TableText>
                   <Popover bodyContent={_('Manage bindings')} triggerAction="hover">
-                    <Button variant="plain" aria-label={_('Manage bindings')} icon={<PencilAltIcon />} onClick={() => onItemClick(variable)} />
+                    <PermittedButton
+                      // This can not be done in a more granular fashion.
+                      requiredPermissions={[
+                        AdPermissions.ansibleVariableBindings.view,
+                        'view_hosts',
+                        'view_hostgroups',
+                      ]}
+                      variant="plain"
+                      aria-label={_('Manage bindings')}
+                      icon={<PencilAltIcon />}
+                      onClick={() => onItemClick(variable)}
+                    />
                   </Popover>
                 </TableText>
               </Td>

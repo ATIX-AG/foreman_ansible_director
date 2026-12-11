@@ -14,7 +14,6 @@ import { AdPermissions } from '../../../../constants/foremanAnsibleDirectorPermi
 
 interface AnsibleLceComponentHeaderActionsProps {
   lce: AnsibleLce;
-  pathEditMode: boolean;
   editMode: boolean;
   handleEdit: () => void;
   handleDestroy: () => void;
@@ -23,7 +22,6 @@ interface AnsibleLceComponentHeaderActionsProps {
 
 export const AnsibleLceComponentHeaderActions: React.FC<AnsibleLceComponentHeaderActionsProps> = ({
   lce,
-  pathEditMode,
   editMode,
   handleEdit,
   handleDestroy,
@@ -50,52 +48,48 @@ export const AnsibleLceComponentHeaderActions: React.FC<AnsibleLceComponentHeade
       </Icon>
     </PermittedButton>
 
-    {pathEditMode && (
-      <>
-        <PermittedButton
-          requiredPermissions={[AdPermissions.ansibleLce.destroy]}
-          hasPopover
-          popoverProps={{
-            triggerAction: 'hover',
-            'aria-label': 'destroy popover',
-            headerComponent: 'h1',
-            headerContent: _('Delete'),
-            bodyContent: <div>{_('Delete this lifecycle environment.')}</div>,
-          }}
-          variant="plain"
-          aria-label="Action"
-          onClick={() => handleDestroy()}
-        >
-          <Icon size="md">
-            <TrashIcon />
-          </Icon>
-        </PermittedButton>
+    <PermittedButton
+      requiredPermissions={[AdPermissions.ansibleLce.destroy]}
+      hasPopover
+      popoverProps={{
+        triggerAction: 'hover',
+        'aria-label': 'destroy popover',
+        headerComponent: 'h1',
+        headerContent: _('Delete'),
+        bodyContent: <div>{_('Delete this lifecycle environment.')}</div>,
+      }}
+      variant="plain"
+      aria-label="Action"
+      onClick={() => handleDestroy()}
+    >
+      <Icon size="md">
+        <TrashIcon />
+      </Icon>
+    </PermittedButton>
 
-        <PermittedButton
-          requiredPermissions={[AdPermissions.ansibleLce.edit]}
-          hasPopover
-          popoverProps={{
-            triggerAction: 'hover',
-            'aria-label': 'edit popover',
-            headerComponent: 'h1',
-            headerContent: _('Edit'),
-            bodyContent: <div>{_('Edit this lifecycle environment.')}</div>,
-          }}
-          variant="plain"
-          aria-label="Action"
-          onClick={handleEdit}
-        >
-          {editMode ? (
-            <Icon size="md">
-              <SaveIcon />
-            </Icon>
-          ) : (
-            <Icon size="md">
-              <EditIcon />
-            </Icon>
-          )}
-        </PermittedButton>
-      </>
-    )}
+    <PermittedButton
+      requiredPermissions={[AdPermissions.ansibleLce.edit]}
+      hasPopover
+      popoverProps={{
+        triggerAction: 'hover',
+        'aria-label': 'edit popover',
+        headerComponent: 'h1',
+        headerContent: _('Edit'),
+        bodyContent: <div>{_('Edit this lifecycle environment.')}</div>,
+      }}
+      variant="plain"
+      aria-label="Action"
+      onClick={handleEdit}
+    >
+      {editMode ? (
+        <Icon size="md">
+          <SaveIcon />
+        </Icon>
+      ) : (
+        <Icon size="md">
+          <EditIcon />
+        </Icon>
+      )}
+    </PermittedButton>
   </>
 );
