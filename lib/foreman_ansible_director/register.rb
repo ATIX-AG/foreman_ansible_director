@@ -3,7 +3,7 @@
 require_relative 'constants'
 
 Foreman::Plugin.register :foreman_ansible_director do
-  requires_foreman '>= 3.12.0'
+  requires_foreman ['>= 3.18.0', '< 5.2.0']
   register_gettext
 
   sub_menu :top_menu, :ansible, caption: N_('Ansible'), after: :hosts_menu, icon: 'pficon pficon-in-progress' do

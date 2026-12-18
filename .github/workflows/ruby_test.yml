@@ -34,7 +34,7 @@ jobs:
     with:
       plugin: foreman_ansible_director
       foreman_repository: "theforeman/foreman"
-      foreman_version: 'develop'
+      foreman_version: '5.1.0-rc2'
       environment_variables: |
         KATELLO_SOURCE=https://github.com/Katello/katello.git
-        KATELLO_REF=master
+        KATELLO_REF=5.1.0.rc1

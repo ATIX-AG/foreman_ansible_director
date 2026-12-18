@@ -45,7 +45,7 @@ jobs:
         with:
           repository: theforeman/foreman
           path: ${{ github.workspace }}/foreman
-          ref: develop
+          ref: 5.1.0-rc2
 
       - name: Install Foreman dependencies
         working-directory: ${{ github.workspace }}/foreman

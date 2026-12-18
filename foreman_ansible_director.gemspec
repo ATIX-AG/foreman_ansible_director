@@ -21,6 +21,9 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 3.0', '< 4'
 
   s.add_dependency 'katello', '>= 4.20.0'
+  # Katello does not constrain the upper bound of these dependencies. If left unbound, they require Foreman >= 5.2
+  s.add_dependency 'foreman_remote_execution', '< 19.0.0'
+  s.add_dependency 'foreman-tasks', '< 15.0.0'
 
   s.add_dependency 'git', '>= 1.18.0', '< 3.0.0'
 
